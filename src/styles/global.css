@@ -1,0 +1,281 @@
+/* NorthSideQuests: dark, mostly empty. Palette is "Prometheus" from the poolsideconvo review (slate blue into rust,
+   cream text, coral accent). Fonts match poolsideconvo too (Inter Tight + JetBrains Mono). */
+@font-face {
+  font-family: 'Inter Tight';
+  src: url('/fonts/inter-tight-variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono-variable.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+:root {
+  --bg: #244855; /* slate blue, top of the page */
+  --bg-deep: #1b3843; /* bottom of the page gradient and card faces */
+  --band: #6e3e33; /* rust band behind Contact; cream on it is 7.4:1 */
+  --ink: #fbe9d0; /* cream text */
+  --soft: #c4d6d4; /* secondary text on slate, 6.5:1; 4.8:1 at the brightest point of the hero glow */
+  --coral: #f4876d; /* accent text, 5:1 on --bg-deep */
+  --btn: #b8331f; /* filled buttons with cream text, 5:1 */
+  --rust: var(--coral); /* the wordmark dot reads this name */
+  --hair: color-mix(in srgb, var(--ink) 18%, transparent);
+  --sans: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --header-h: 64px;
+  --gutter: clamp(1.25rem, 5vw, 3.5rem);
+  --space: clamp(6rem, 15vw, 13rem); /* the big empty gaps between sections */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+  -webkit-text-size-adjust: 100%;
+  background: var(--bg-deep);
+}
+body {
+  margin: 0;
+  background: linear-gradient(var(--bg) 0, var(--bg-deep) 100%);
+  background-attachment: scroll;
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--bg-deep);
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+}
+.skip:focus {
+  top: 1rem;
+}
+.in {
+  width: 100%;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+.lb {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.muted {
+  color: var(--soft);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Pool-floor tilt ----------
+   From the poolsideconvo effects shortlist: type lies back in perspective, slightly blurred, and stands up as it
+   enters view. Pure CSS (scroll-driven), so browsers without view timelines and anyone who asks for reduced motion
+   simply see the text as normal. */
+@keyframes rise {
+  from {
+    transform: perspective(700px) translateY(3.5rem) rotateX(62deg);
+    filter: blur(3px);
+    opacity: 0.35;
+  }
+  to {
+    transform: none;
+    filter: none;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tilt {
+    transform-origin: 50% 100%;
+    animation: rise 1.1s var(--ease) both;
+  }
+  @supports (animation-timeline: view()) {
+    .tilt-scroll {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  /* Tinted with the deeper slate so the small coral "Email me" link stays above 4.5:1 */
+  background: color-mix(in srgb, var(--bg-deep) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+.bar {
+  min-height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  flex: 0 1 auto;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.wordmark-svg {
+  display: block;
+  height: 1.9rem;
+  width: auto;
+  max-width: 100%;
+  overflow: visible;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.25rem, 2vw, 1.5rem);
+}
+.nl {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s var(--ease);
+}
+.nl-cta {
+  color: var(--coral);
+}
+@media (hover: hover) {
+  .nl:hover {
+    color: var(--coral);
+  }
+  .nl-cta:hover {
+    color: var(--ink);
+  }
+}
+@media (max-width: 30rem) {
+  :root {
+    --header-h: 58px;
+  }
+  .wordmark-svg {
+    height: 1.5rem;
+  }
+  .nav {
+    gap: 0;
+  }
+  .nl {
+    padding: 0 0.35rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.05em;
+  }
+  .nl-cta span {
+    display: none; /* the arrow, to keep the row on one line */
+  }
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  padding: clamp(3rem, 7vw, 5rem) 0;
+  background: var(--bg-deep);
+  border-top: 1px solid var(--hair);
+}
+.foot {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem 2rem;
+  align-items: end;
+}
+.brand-foot .wordmark-svg {
+  height: 1.6rem;
+}
+.made {
+  grid-column: 1;
+  margin: 0;
+}
+.foot-links {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  align-self: center;
+}
+.foot-links a {
+  display: inline-block;
+  padding: 0.6rem 0;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+.copy {
+  grid-column: 1 / -1;
+  margin: 0.5rem 0 0;
+}
+@media (hover: hover) {
+  .foot-links a:hover {
+    border-bottom-color: var(--coral);
+    color: var(--coral);
+  }
+}
+@media (max-width: 40rem) {
+  .foot {
+    grid-template-columns: 1fr;
+  }
+  .foot-links {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

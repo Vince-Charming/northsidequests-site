@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import { globe, HOME_LON } from '../scripts/ascii-globe';
+---
+
+<Base title="Page not found" description="That page does not exist. Go back to the NorthSideQuests home page." noindex>
+  <main id="main">
+    <div class="in nf">
+      <div>
+        <h1 class="tilt">Page not found</h1>
+        <p>That address does not lead anywhere. It may have moved, or the link may have a typo.</p>
+        <a class="btn" href="/">Back to home</a>
+      </div>
+      <pre data-globe aria-hidden="true">{globe(HOME_LON)}</pre>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import { globe, HOME_LON } from '../scripts/ascii-globe';
+
+  // One turn when the page opens, then it rests (nothing keeps moving). Skipped for anyone who asks for reduced
+  // motion; they get the still picture that is already in the page.
+  const el = document.querySelector<HTMLElement>('[data-globe]');
+  if (el && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const DURATION = 3500;
+    let start: number | undefined;
+    const frame = (now: number) => {
+      start ??= now;
+      const t = Math.min(1, (now - start) / DURATION);
+      const eased = 1 - (1 - t) ** 3;
+      el.textContent = globe(HOME_LON - 360 * (1 - eased));
+      if (t < 1) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+</script>
+
+<style>
+  .nf { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3rem; align-items: center; padding-block: clamp(4rem, 12vw, 9rem); }
+  .nf h1 { margin: 0.75rem 0 1rem; font: 800 clamp(2.4rem, 7vw, 5.5rem) / 0.95 var(--sans); letter-spacing: -0.06em; }
+  .nf p { max-width: 32rem; margin: 0 0 2rem; font-size: 1.125rem; }
+  .nf .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.5rem; border-radius: 99px; background: var(--ink); color: var(--bg-deep); font-weight: 600; text-decoration: none; }
+  .nf pre { justify-self: center; margin: 0; font: 500 clamp(0.55rem, 1.9vw, 0.8rem) / 1.2 var(--mono); color: var(--coral); }
+  @media (max-width: 56rem) { .nf { grid-template-columns: 1fr; } }
+</style>

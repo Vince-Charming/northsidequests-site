@@ -1,0 +1,89 @@
+---
+import '../styles/global.css';
+import Wordmark from '../components/Wordmark.astro';
+import { site } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  image?: string; // share image path
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+const { title, description = site.description, noindex = false, image = '/og.png', jsonLd } = Astro.props;
+const pageTitle = title ? `${title} — ${site.name}` : site.name;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const imageUrl = new URL(image, site.url).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <meta name="robots" content="index, follow, max-image-preview:large" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="NorthSideQuests wordmark: north dot sidequests" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/inter-tight-variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/jetbrains-mono-variable.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#244855" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="in bar">
+        <a class="brand" href="/" aria-label="NorthSideQuests, home"><Wordmark /></a>
+        <nav class="nav" aria-label="Main">
+          <a class="nl" href="/#work">Work</a>
+          <a class="nl" href="/#services">Services</a>
+          <a class="nl nl-cta" href="/#contact" data-email data-u="vince" data-d="northsidequests.com">Email me <span aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
+    </header>
+
+    <slot />
+
+    <footer class="site-footer">
+      <div class="in foot">
+        <a class="brand brand-foot" href="/" aria-label="NorthSideQuests, home"><Wordmark /></a>
+        <p class="lb made">Made in Northside, Cincinnati</p>
+        <ul class="foot-links lb">
+          <li><a href={site.links.poolsideconvo} rel="noopener">poolsideconvo ↗</a></li>
+          <li><a href={site.links.commonwild} rel="noopener">CommonWild ↗</a></li>
+        </ul>
+        <p class="lb muted copy">© {new Date().getFullYear()} NorthSideQuests</p>
+      </div>
+    </footer>
+    <script>
+      // The address is assembled here from two data attributes instead of being written into the page, so basic
+      // scrapers don't harvest it. (One joined string would be folded back into plain text by the build.)
+      // Without JavaScript, "Email me" falls back to the contact form section.
+      document.querySelectorAll<HTMLAnchorElement>('[data-email]').forEach((a) => {
+        const addr = `${a.dataset.u}@${a.dataset.d}`;
+        a.href = `mailto:${addr}`;
+        const t = a.querySelector('[data-email-text]');
+        if (t) t.textContent = addr;
+      });
+    </script>
+  </body>
+</html>

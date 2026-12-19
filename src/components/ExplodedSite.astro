@@ -1,0 +1,235 @@
+---
+// "Exploded view": a website drawn as stacked layers that separate and come back together.
+// The four layers mirror the Website service on the home page; change both together.
+const layers = [
+  { name: 'Your pages', text: 'Home, services or menu, about, contact and one more. Looks right on phones.' },
+  { name: 'Contact form', text: 'Messages reach you by email.' },
+  { name: 'Google listing', text: 'Hours, photos and map, set up and checked.' },
+  { name: 'Hosting', text: 'Fast hosting for the first year, set up in your name.' },
+];
+---
+
+<div class="ex" data-exploded>
+  <h3>What goes into a website</h3>
+  <div class="ex-grid">
+    <div class="stage" aria-hidden="true">
+      <div class="stack">
+        {
+          layers.map((_, i) => (
+            <div class={`plate p${i + 1}`} style={`--i:${i}; --z:${layers.length - 1 - i}`}>
+              <b>{i + 1}</b>
+              <i />
+              <i />
+              <i />
+              <i />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+    <div>
+      <ol>
+        {
+          layers.map((l, i) => (
+            <li>
+              <span class="lb n" aria-hidden="true">0{i + 1}</span>
+              <strong>{l.name}</strong>
+              <span class="muted">{l.text}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <button type="button" class="lb toggle" hidden>Put it together</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Without JavaScript the layers stay apart. With it, they start together and separate when first seen.
+  // Preview: with motion allowed, anime.js moves the layers on a spring, one after another, so they overshoot and settle.
+  import { animate, spring, stagger } from 'animejs';
+  const root = document.querySelector<HTMLElement>('[data-exploded]');
+  if (root) {
+    const button = root.querySelector<HTMLButtonElement>('.toggle')!;
+    const plates = [...root.querySelectorAll<HTMLElement>('.plate')];
+    const springy = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (springy) {
+      root.classList.add('fx');
+      for (const p of plates) p.style.setProperty('--k', '0');
+    }
+    let anim: { pause(): unknown } | undefined;
+    const set = (apart: boolean) => {
+      root.classList.toggle('together', !apart);
+      button.textContent = apart ? 'Put it together' : 'Take it apart';
+      if (!springy) return;
+      anim?.pause();
+      // Apart: the top layer leaves first. Together: the bottom layer settles first.
+      anim = animate(plates, {
+        '--k': apart ? 1 : 0,
+        ease: spring({ bounce: apart ? 0.55 : 0.35, duration: apart ? 1100 : 800 }),
+        delay: stagger(110, { from: apart ? 'first' : 'last' }),
+      });
+    };
+    set(false);
+    button.hidden = false;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          set(true);
+        }
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(root.querySelector('.stage')!);
+    button.addEventListener('click', () => {
+      io.disconnect();
+      set(root.classList.contains('together'));
+    });
+  }
+</script>
+
+<style>
+  .ex {
+    margin-top: clamp(3.5rem, 8vw, 6rem);
+  }
+  h3 {
+    margin: 0 0 1.5rem;
+    font: 800 clamp(1.6rem, 3vw, 2.1rem) / 1.05 var(--sans);
+    letter-spacing: -0.04em;
+  }
+  .ex-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+  .stage {
+    --size: clamp(9rem, 22vw, 15rem);
+    --lift: calc(var(--size) * 0.36); /* distance between layers when apart */
+    display: grid;
+    place-items: center;
+    height: calc(var(--size) * 2.15);
+    overflow: clip;
+  }
+  .together .stage {
+    --lift: calc(var(--size) * 0.05);
+  }
+  /* Spring version: --k runs 0 (together) to 1 (apart) per layer, driven by anime.js */
+  .fx .plate {
+    transition: none;
+    transform: translateY(calc((var(--i) - 1.5) * var(--size) * (0.05 + 0.31 * var(--k, 1)))) scaleY(0.56) rotate(45deg);
+  }
+  .stack {
+    position: relative;
+    width: var(--size);
+    height: var(--size);
+  }
+  .plate {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 8%;
+    padding: 10%;
+    border: 1.5px solid var(--coral);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--bg-deep) 88%, transparent);
+    /* an isometric tile, raised or lowered around the middle of the stack */
+    transform: translateY(calc((var(--i) - 1.5) * var(--lift))) scaleY(0.56) rotate(45deg);
+    transition: transform 0.9s var(--ease);
+  }
+  /* The number sits in the left corner, the part the layer above never covers, turned back upright */
+  .plate b {
+    position: absolute;
+    left: 5%;
+    bottom: 5%;
+    transform: rotate(-45deg) scaleY(1.7);
+    font: 700 1rem var(--mono);
+    color: var(--coral);
+  }
+  .plate i {
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--ink) 22%, transparent);
+  }
+  /* Each layer gets its own little drawing */
+  .p1 i:first-of-type {
+    grid-column: 1 / -1;
+  }
+  .p1 i:last-of-type {
+    display: none;
+  }
+  .p2 i {
+    grid-column: 1 / -1;
+    background: none;
+    border: 1px solid var(--ink);
+  }
+  .p2 i:nth-of-type(n + 3) {
+    display: none;
+  }
+  .p3 i {
+    display: none;
+  }
+  .p3 i:first-of-type {
+    display: block;
+    grid-column: 1 / -1;
+    grid-row: 1 / -1;
+    place-self: center;
+    width: 40%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--coral);
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--coral) 28%, transparent);
+  }
+  .p4 i {
+    grid-column: 1 / -1;
+    height: 6px;
+    align-self: center;
+  }
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    column-gap: 0.75rem;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--hair);
+    line-height: 1.45;
+  }
+  .n {
+    grid-row: span 2;
+    color: var(--coral);
+  }
+  li .muted {
+    font-size: 0.98rem;
+  }
+  .toggle {
+    min-height: 44px;
+    margin-top: 1rem;
+    padding: 0 1.1rem;
+    border: 1px solid var(--hair);
+    border-radius: 99px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .toggle[hidden] {
+    display: none;
+  }
+  @media (hover: hover) {
+    .toggle:hover {
+      border-color: var(--coral);
+      color: var(--coral);
+    }
+  }
+  @media (max-width: 48rem) {
+    .ex-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

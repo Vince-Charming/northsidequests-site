@@ -1,0 +1,13 @@
+# Cloudflare Pages settings for NorthSideQuests.
+# The static site is built into dist/; the files in functions/ become the /api/* endpoints.
+name = "northsidequests"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "dist"
+
+# The database that holds contact-form messages.
+# Create it with `npx wrangler d1 create northsidequests`, then paste the id it prints below.
+[[d1_databases]]
+binding = "DB"
+database_name = "northsidequests"
+database_id = "PASTE-ID-FROM-wrangler-d1-create"
+migrations_dir = "migrations"

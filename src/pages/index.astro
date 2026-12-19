@@ -1,0 +1,921 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Locator from '../components/Locator.astro';
+import BeforeAfter from '../components/BeforeAfter.astro';
+import ExplodedSite from '../components/ExplodedSite.astro';
+import { site } from '../site';
+import poolside from '../assets/work-poolsideconvo.jpg';
+import commonwild from '../assets/work-commonwild.jpg';
+
+// Case studies. Only facts visible on the live sites go here.
+const work = [
+  {
+    title: 'poolsideconvo',
+    kind: 'Personal site',
+    image: poolside,
+    alt: 'The poolsideconvo home page: a large name over a dark teal background beside a black-and-white portrait.',
+    text: 'A personal site with a reading log and ratings, a map of trips, photo galleries and sports history.',
+    href: site.links.poolsideconvo,
+    host: 'poolsideconvo.com',
+  },
+  {
+    title: 'CommonWild Cincinnati',
+    kind: 'Community project',
+    image: commonwild,
+    alt: 'The CommonWild home page: a garden photo behind the headline "Stewarding biodiverse habitat in the Greater Cincinnati region".',
+    text: 'A site for a neighbor-led native-plant project in Northside, with a gallery, plant database, events and resources.',
+    href: site.links.commonwild,
+    host: 'commonwildcincy.org',
+  },
+];
+
+// What I offer. Source: client-kit/services-page.md. Prices there are still [brackets], so none are shown yet:
+// add `price: 'From $750'` to a service below once they are decided.
+const services = [
+  {
+    title: 'Website',
+    lead: 'A simple, fast site for your business, built so you own it.',
+    points: [
+      '3 to 5 pages: home, services or menu, about, contact and one more',
+      'Looks right on phones',
+      'Contact form that emails you',
+      'Your business set up and checked on Google: hours, photos, map',
+      'Fast hosting for the first year, set up in your name',
+      'You approve a draft before anything goes live',
+    ],
+  },
+  {
+    title: 'Care plan',
+    lead: 'Monthly upkeep, so the site never goes stale or quietly breaks.',
+    points: [
+      'Hosting and domain kept current',
+      'A set amount of edits each month: hours, prices, photos, a new section',
+      'Backups, and a check that the site is up',
+      'Email and domain security settings kept correct',
+      'A short plain-English report each month',
+      'Cancel any time with 30 days’ notice. Your site and accounts stay yours.',
+    ],
+  },
+  {
+    title: 'Security checkup',
+    lead: 'A one-time visit or video call covering the basics most small businesses skip.',
+    points: [
+      'Two-factor sign-in on your email, bank, domain and social accounts',
+      'A password manager set up for you and your staff',
+      'Email settings that make it harder to send mail pretending to be you',
+      'Guest Wi-Fi kept apart from staff and payment systems',
+      'Backups tested, not just assumed',
+      'A one-page summary of what changed and what to do next',
+    ],
+  },
+];
+---
+
+<Base
+  title="Cincinnati web design for small businesses"
+  jsonLd={[
+    { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${site.url}/#website`, name: site.name, url: site.url, description: site.description, inLanguage: 'en', publisher: { '@id': `${site.url}/#business` } },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ProfessionalService',
+      '@id': `${site.url}/#business`,
+      name: site.name,
+      url: site.url,
+      logo: `${site.url}/apple-touch-icon.png`,
+      image: `${site.url}/og.png`,
+      description: site.description,
+      // City only, no street address: this is a home-based studio. No email or phone here either; those would be scraped.
+      address: { '@type': 'PostalAddress', addressLocality: 'Cincinnati', addressRegion: 'OH', addressCountry: 'US' },
+      areaServed: { '@type': 'City', name: 'Cincinnati', containedInPlace: { '@type': 'State', name: 'Ohio' } },
+      knowsAbout: ['Web design', 'Small-business websites', 'Website maintenance', 'Small-business account security'],
+      // Mirrors the visible Services section; add `priceSpecification` here when prices are published.
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Services',
+        itemListElement: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title, description: s.lead, areaServed: 'Cincinnati, Ohio' } })),
+      },
+    },
+  ]}
+>
+  <main id="main">
+    <section class="hero" aria-labelledby="hi">
+      <div class="in hero-in">
+        <div class="hero-mark"><Locator /></div>
+        <h1 id="hi" class="mast tilt">Websites for Cincinnati neighbors<span class="mast-dot" aria-hidden="true">.</span></h1>
+        <div class="hero-foot">
+          <p class="lead">For neighbors, community projects and small businesses. Design, build and upkeep, from Northside.</p>
+          <a class="hero-mail" href="#contact" data-email data-u="vince" data-d="northsidequests.com"><span data-email-text>Email me</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="work" id="work" aria-labelledby="work-h">
+      <div class="in">
+        <h2 id="work-h" class="sec-title tilt tilt-scroll">Work</h2>
+      </div>
+      <div class="river" data-river role="group" aria-roledescription="carousel" aria-label="Selected work">
+        <ul class="ring">
+          {
+            work.map((w, i) => (
+              <li class="slide" style={`--i:${i}`}>
+                <a class="card" href={w.href} target="_blank" rel="noopener" draggable="false">
+                  <div class="shot">
+                    <Image src={w.image} alt={w.alt} widths={[480, 800, 1200]} sizes="(min-width: 56rem) 34rem, 80vw" draggable="false" />
+                  </div>
+                  <div class="card-body">
+                    <p class="lb muted spec">
+                      <span>{w.kind}</span>
+                      <span aria-hidden="true">No. {String(i + 1).padStart(2, '0')} / {String(work.length).padStart(2, '0')}</span>
+                    </p>
+                    <h3>{w.title}</h3>
+                    <p class="card-text">{w.text}</p>
+                    <span class="visit">
+                      {w.host} <span aria-hidden="true">↗</span>
+                      <span class="sr-only">(opens in a new tab)</span>
+                    </span>
+                  </div>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="in river-ctrl" data-river-ctrl hidden>
+        <button type="button" class="rbtn" data-prev aria-label="Previous project"><span aria-hidden="true">←</span></button>
+        <button type="button" class="rbtn" data-next aria-label="Next project"><span aria-hidden="true">→</span></button>
+        <p class="lb muted" data-river-status role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <BeforeAfter />
+
+    <section class="services" id="services" aria-labelledby="services-h">
+      <div class="in">
+        <h2 id="services-h" class="sec-title tilt tilt-scroll">Services</h2>
+        <p class="svc-intro">
+          Made for contractors, restaurants and bars, shops and small nonprofits with 1 to 20 people and no IT department.
+        </p>
+        <ol class="svc-list">
+          {
+            services.map((s) => (
+              <li class="svc">
+                <h3>{s.title}</h3>
+                <p class="svc-lead">{s.lead}</p>
+                <ul class="svc-points">
+                  {s.points.map((p) => (
+                    <li>{p}</li>
+                  ))}
+                </ul>
+              </li>
+            ))
+          }
+        </ol>
+        <ExplodedSite />
+        <p class="svc-foot">
+          Not sure which you need? Just ask. The first conversation is free and takes about 15 minutes.
+        </p>
+        <p class="svc-fine muted">
+          I only work on accounts and systems you own and have OK'd in writing. No one can promise a business won't be attacked, but I fix the common mistakes behind most small-business break-ins.
+        </p>
+      </div>
+    </section>
+
+    <section class="contact band" id="contact" aria-labelledby="contact-h">
+      <div class="in">
+        <h2 id="contact-h" class="sec-title tilt tilt-scroll">Let's talk.</h2>
+        <p class="contact-lead">Tell me who it's for, what it needs to do and any dates. I'll reply by email.</p>
+        <div class="mail-row">
+          <a class="big-mail" href="#contact" data-email data-u="vince" data-d="northsidequests.com"><span data-email-text>vince [at] northsidequests [dot] com</span></a>
+          <button class="copy-btn" type="button" data-copy hidden>Copy address</button>
+          <span class="lb copy-status" role="status" aria-live="polite" data-copy-status></span>
+        </div>
+
+        <noscript><p class="form-note muted">The message form needs JavaScript. Please email me instead.</p></noscript>
+        <form class="form" id="contact-form" method="post" action="/api/contact" novalidate hidden aria-label="Send a message">
+          <p class="form-note muted">Or send a note from here.</p>
+          <div class="pair">
+            <label>
+              <span class="lb">Your name</span>
+              <input name="name" required maxlength="80" autocomplete="name" />
+            </label>
+            <label>
+              <span class="lb">Email</span>
+              <input name="email" type="email" required maxlength="200" autocomplete="email" inputmode="email" />
+            </label>
+          </div>
+          <label>
+            <span class="lb">What do you have in mind?</span>
+            <textarea name="message" rows="5" required minlength="10" maxlength="4000"></textarea>
+          </label>
+          <div class="ts" id="ts"></div>
+          <div class="actions">
+            <button class="btn" type="submit">Send message <span aria-hidden="true">→</span></button>
+            <span class="status lb" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+      </div>
+      <div id="ts-config" data-sitekey={site.turnstileSiteKey} hidden></div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  declare global {
+    interface Window {
+      turnstile?: {
+        render: (el: HTMLElement, opts: Record<string, unknown>) => string;
+        getResponse: (id: string) => string | undefined;
+        reset: (id: string) => void;
+      };
+      onTurnstileLoad?: () => void;
+    }
+  }
+
+  /* ---------- Lazy-river carousel (Work) ----------
+     From the poolsideconvo effects shortlist. Cards hang on the inside of a curved wall; drag, arrow keys, the
+     buttons or Tab swing the next one to the front. With reduced motion (or no JavaScript) the cards stay a flat,
+     ordinary grid and nothing below runs. */
+  const river = document.querySelector<HTMLElement>('[data-river]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (river && !reduceMotion.matches) {
+    const ring = river.querySelector<HTMLElement>('.ring')!;
+    const slides = [...river.querySelectorAll<HTMLElement>('.slide')];
+    const ctrl = document.querySelector<HTMLElement>('[data-river-ctrl]')!;
+    const prev = ctrl.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = ctrl.querySelector<HTMLButtonElement>('[data-next]')!;
+    const status = ctrl.querySelector<HTMLElement>('[data-river-status]')!;
+    const n = slides.length;
+    const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+    let idx = 0;
+    let cur = 0;
+
+    const show = (f: number) => {
+      cur = f;
+      ring.style.setProperty('--cur', f.toFixed(3));
+    };
+    const go = (i: number) => {
+      idx = clamp(i, 0, n - 1);
+      show(idx);
+      prev.disabled = idx === 0;
+      next.disabled = idx === n - 1;
+      const title = slides[idx].querySelector('h3')?.textContent ?? '';
+      status.textContent = `${idx + 1} of ${n}: ${title}`;
+    };
+
+    river.classList.add('is-3d');
+    if (n > 1) ctrl.hidden = false;
+    go(0);
+
+    let startX = 0;
+    let startCur = 0;
+    let down = false;
+    let moved = false;
+    let lastX = 0;
+    let lastT = 0;
+    let vel = 0; // slides per millisecond
+    const spacing = () => slides[0].offsetWidth * 1.05;
+
+    river.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      down = true;
+      moved = false;
+      startX = lastX = e.clientX;
+      startCur = cur;
+      lastT = e.timeStamp;
+      vel = 0;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 6) {
+        moved = true;
+        river.classList.add('dragging');
+      }
+      if (!moved) return;
+      const dt = Math.max(1, e.timeStamp - lastT);
+      vel = (-(e.clientX - lastX) / spacing()) / dt;
+      lastX = e.clientX;
+      lastT = e.timeStamp;
+      show(clamp(startCur - dx / spacing(), -0.3, n - 0.7));
+    });
+    const release = () => {
+      if (!down) return;
+      down = false;
+      river.classList.remove('dragging');
+      if (moved) {
+        go(Math.round(cur + clamp(vel * 220, -0.6, 0.6)));
+        // The click that follows a drag arrives right after this; clear the flag afterwards so a drag that ended
+        // outside the carousel (no click) cannot swallow the next keyboard activation.
+        setTimeout(() => (moved = false), 0);
+      }
+    };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+
+    // A drag must not count as a click on the card under the pointer; a click on a side card brings it forward.
+    river.addEventListener(
+      'click',
+      (e) => {
+        if (moved) {
+          e.preventDefault();
+          e.stopPropagation();
+          moved = false;
+          return;
+        }
+        const slide = (e.target as Element).closest<HTMLElement>('.slide');
+        const i = slide ? slides.indexOf(slide) : -1;
+        if (i !== -1 && i !== idx) {
+          e.preventDefault();
+          go(i);
+        }
+      },
+      true,
+    );
+    river.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') go(idx + 1);
+      else if (e.key === 'ArrowLeft') go(idx - 1);
+      else return;
+      e.preventDefault();
+      slides[idx].querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+    });
+    river.addEventListener('focusin', (e) => {
+      const slide = (e.target as Element).closest<HTMLElement>('.slide');
+      const i = slide ? slides.indexOf(slide) : -1;
+      if (i !== -1 && i !== idx) go(i);
+    });
+    prev.addEventListener('click', () => go(idx - 1));
+    next.addEventListener('click', () => go(idx + 1));
+  }
+
+  /* ---------- Copy the email address ---------- */
+  const copyBtn = document.querySelector<HTMLButtonElement>('[data-copy]');
+  const copyStatus = document.querySelector<HTMLElement>('[data-copy-status]');
+  if (copyBtn && copyStatus && navigator.clipboard) {
+    copyBtn.hidden = false;
+    copyBtn.addEventListener('click', async () => {
+      try {
+        const src = document.querySelector<HTMLElement>('[data-email]')!;
+        await navigator.clipboard.writeText(`${src.dataset.u}@${src.dataset.d}`);
+        copyStatus.textContent = 'Copied';
+      } catch {
+        copyStatus.textContent = 'Select the address and copy it';
+      }
+      setTimeout(() => (copyStatus.textContent = ''), 2500);
+    });
+  }
+
+  /* ---------- Contact form ---------- */
+  const form = document.getElementById('contact-form') as HTMLFormElement;
+  form.hidden = false; // hidden until JavaScript runs, so a no-JS submit can never put a visitor's details in the URL
+  const status = form.querySelector<HTMLElement>('.status')!;
+  const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  const sitekey = document.getElementById('ts-config')!.dataset.sitekey!;
+  let widget: string | undefined;
+
+  // Load the spam check only when the form scrolls near the screen.
+  const load = () => {
+    window.onTurnstileLoad = () => {
+      widget = window.turnstile!.render(document.getElementById('ts')!, { sitekey, theme: 'dark', size: 'flexible' });
+    };
+    const s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad';
+    s.async = true;
+    s.defer = true;
+    document.head.append(s);
+  };
+  const io = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        io.disconnect();
+        load();
+      }
+    },
+    { rootMargin: '400px' },
+  );
+  io.observe(form);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const token = widget ? window.turnstile?.getResponse(widget) : undefined;
+    if (!token) {
+      status.textContent = 'Please wait for the spam check to finish, then try again.';
+      return;
+    }
+    const data = Object.fromEntries(new FormData(form).entries());
+    button.disabled = true;
+    status.textContent = 'Sending…';
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...data, token }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || 'Something went wrong. Please try again.');
+      form.reset();
+      status.textContent = 'Thank you! Your message is on its way. I will reply by email.';
+    } catch (err) {
+      status.textContent = err instanceof Error ? err.message : 'Something went wrong. Please try again.';
+    } finally {
+      button.disabled = false;
+      if (widget) window.turnstile?.reset(widget);
+    }
+  });
+</script>
+
+<style>
+  /* Section titles: big, quiet, lots of room around them */
+  .sec-title {
+    margin: 0 0 clamp(2rem, 5vw, 4rem);
+    font: 800 clamp(2.6rem, 7.5vw, 6.5rem) / 0.95 var(--sans);
+    letter-spacing: -0.06em;
+  }
+
+  /* Hero: one big line at the bottom of an empty screen */
+  .hero {
+    position: relative;
+    display: flex;
+    min-height: calc(100svh - var(--header-h));
+    padding-bottom: clamp(2rem, 5vw, 4rem);
+    overflow: clip;
+  }
+  .hero::before {
+    /* A slow rust glow rising from the bottom right, like the Prometheus palette preview */
+    content: '';
+    position: absolute;
+    inset: auto -20% 0 25%;
+    height: 85%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--coral) 30%, transparent), transparent);
+    pointer-events: none;
+    animation: drift 22s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    to {
+      transform: translate3d(-8%, -6%, 0) scale(1.08);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero::before {
+      animation: none;
+    }
+  }
+  .hero-in {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  /* Takes up the empty space above the headline, so it can never overlap it */
+  .hero-mark {
+    align-self: flex-end;
+    margin-bottom: auto;
+    padding-block: 1.25rem;
+  }
+  /* On short screens the headline and email link matter more than the decoration */
+  @media (max-height: 34rem) {
+    .hero-mark {
+      display: none;
+    }
+  }
+  .mast {
+    margin: 0 0 0 -0.04em;
+    max-width: 10.5ch;
+    font: 800 clamp(2.9rem, 10vw, 9.5rem) / 0.92 var(--sans);
+    letter-spacing: -0.065em;
+    text-wrap: balance;
+  }
+  .mast-dot {
+    color: var(--coral);
+  }
+  .hero-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+    margin-top: clamp(2.5rem, 7vw, 6rem);
+  }
+  .lead {
+    margin: 0;
+    max-width: 22rem;
+    color: var(--soft);
+  }
+  .hero-mail,
+  .big-mail {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 2px solid var(--coral);
+    transition: color 0.2s var(--ease);
+  }
+  .hero-mail {
+    padding-bottom: 0.2rem;
+    font-size: clamp(1.05rem, 1.8vw, 1.4rem);
+  }
+  @media (hover: hover) {
+    .hero-mail:hover,
+    .big-mail:hover {
+      color: var(--coral);
+    }
+  }
+
+  /* Work */
+  .work {
+    padding-top: var(--space);
+  }
+  /* Default (no JavaScript, or reduced motion): a plain two-column grid */
+  .river {
+    width: 100%;
+    max-width: 82rem;
+    margin: 0 auto;
+    padding-inline: var(--gutter);
+  }
+  .ring {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border: 1px solid var(--hair);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--bg-deep);
+    text-decoration: none;
+    transition: border-color 0.25s var(--ease), box-shadow 0.35s var(--ease);
+  }
+  .shot {
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background: var(--band);
+  }
+  .shot :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: clamp(1.1rem, 2.2vw, 1.6rem);
+  }
+  .card-body p {
+    margin: 0;
+  }
+  /* Micrographics: an index line with a tick ruler under it, and crop marks on the screenshot */
+  .card-body .spec {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    padding-bottom: 0.9rem;
+    background: repeating-linear-gradient(90deg, var(--hair) 0 1px, transparent 1px 8px) bottom / 100% 6px no-repeat;
+  }
+  .card-body .spec + h3 {
+    margin-top: 0.8rem;
+  }
+  .shot {
+    position: relative;
+  }
+  .shot::after {
+    content: '';
+    position: absolute;
+    inset: 0.6rem;
+    --m: var(--coral) 0 14px, transparent 0;
+    background:
+      linear-gradient(90deg, var(--m)) top left / 100% 2px,
+      linear-gradient(180deg, var(--m)) top left / 2px 100%,
+      linear-gradient(270deg, var(--m)) bottom right / 100% 2px,
+      linear-gradient(0deg, var(--m)) bottom right / 2px 100%;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+  .card h3 {
+    margin: 0.4rem 0 0.5rem;
+    font: 800 clamp(1.5rem, 2.6vw, 2rem) / 1.05 var(--sans);
+    letter-spacing: -0.04em;
+  }
+  .card-text {
+    color: var(--soft);
+    font-size: 0.98rem;
+    line-height: 1.5;
+  }
+  .visit {
+    margin-top: auto;
+    padding-top: 1.1rem;
+    font-weight: 600;
+    color: var(--coral);
+  }
+  @media (hover: hover) {
+    .card:hover {
+      border-color: color-mix(in srgb, var(--coral) 60%, var(--hair));
+      box-shadow: 0 24px 60px -28px color-mix(in srgb, var(--coral) 55%, transparent);
+    }
+  }
+  @media (max-width: 48rem) {
+    .ring {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* 3D mode: cards on the inside of a curved wall, viewed from the middle of the room */
+  .river.is-3d {
+    --w: min(34rem, 78vw);
+    --r: calc(var(--w) * 2.2);
+    --step: 28.4deg;
+    max-width: none;
+    padding-inline: 0;
+    height: calc(var(--w) * 0.62 + 17rem);
+    perspective: calc(var(--w) * 3.2);
+    perspective-origin: 50% 35%;
+    overflow-x: clip;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .river.is-3d.dragging {
+    cursor: grabbing;
+  }
+  .is-3d .ring {
+    position: absolute;
+    inset: 0;
+    display: block;
+    transform-style: preserve-3d;
+    transform: translateZ(var(--r)) rotateY(calc(var(--cur, 0) * var(--step)));
+    transition: transform 0.9s var(--ease);
+    pointer-events: none; /* the ring is pushed toward the viewer, so without this it would sit in front of every card */
+  }
+  .is-3d.dragging .ring {
+    transition: none;
+  }
+  .is-3d .slide {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--w);
+    margin-left: calc(var(--w) / -2);
+    transform: rotateY(calc(var(--i) * var(--step) * -1)) translateZ(calc(var(--r) * -1));
+    opacity: clamp(0.4, calc(1 - abs(var(--i) - var(--cur, 0)) * 0.55), 1);
+    pointer-events: auto;
+    transition: opacity 0.9s var(--ease);
+  }
+  .is-3d.dragging .slide {
+    transition: none;
+  }
+  .river-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .river-ctrl[hidden] {
+    display: none;
+  }
+  .river-ctrl p {
+    margin: 0 0 0 0.75rem;
+  }
+  .rbtn {
+    display: inline-grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--hair);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    font: 500 1.1rem var(--mono);
+    cursor: pointer;
+    transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .rbtn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  @media (hover: hover) {
+    .rbtn:not(:disabled):hover {
+      border-color: var(--coral);
+      color: var(--coral);
+    }
+  }
+
+  /* Services */
+  .services {
+    padding-top: var(--space);
+  }
+  .svc-intro {
+    margin: calc(clamp(2rem, 5vw, 4rem) * -0.5) 0 0;
+    max-width: 38rem;
+    font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+    line-height: 1.45;
+    color: var(--soft);
+  }
+  .svc-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(2rem, 5vw, 4.5rem);
+    margin: clamp(2.5rem, 6vw, 4.5rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .svc {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--ink);
+  }
+  .svc h3 {
+    margin: 0 0 0.6rem;
+    font: 800 clamp(1.6rem, 3vw, 2.1rem) / 1.05 var(--sans);
+    letter-spacing: -0.04em;
+  }
+  .svc-lead {
+    margin: 0 0 1.5rem;
+    line-height: 1.45;
+  }
+  .svc-points {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--soft);
+    font-size: 0.98rem;
+    line-height: 1.45;
+  }
+  .svc-points li {
+    position: relative;
+    padding: 0.6rem 0 0.6rem 1.1rem;
+    border-top: 1px solid var(--hair);
+  }
+  .svc-points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.15em;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--coral);
+  }
+  .svc-foot {
+    margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
+    font-size: 1.125rem;
+  }
+  .svc-fine {
+    margin: 0.75rem 0 0;
+    max-width: 44rem;
+    font-size: 0.9375rem;
+  }
+  @media (max-width: 56rem) {
+    .svc-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Contact: the address is the call to action; the form is the quiet second option */
+  .band {
+    margin-top: var(--space);
+    padding: clamp(5rem, 12vw, 9rem) 0;
+    background:
+      radial-gradient(60rem 28rem at 100% 0%, color-mix(in srgb, var(--coral) 22%, transparent), transparent 70%),
+      var(--band);
+  }
+  .contact-lead {
+    margin: calc(clamp(2rem, 5vw, 4rem) * -0.5) 0 0;
+    max-width: 28rem;
+    font-size: 1.125rem;
+    line-height: 1.5;
+  }
+  .mail-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 1rem 1.5rem;
+    margin: clamp(2rem, 5vw, 3.5rem) 0 clamp(4rem, 9vw, 7rem);
+  }
+  .big-mail {
+    max-width: 100%;
+    font: 800 clamp(1.6rem, 6.2vw, 5.25rem) / 1.05 var(--sans);
+    letter-spacing: -0.05em;
+    overflow-wrap: anywhere;
+    padding-bottom: 0.1em;
+  }
+  .copy-btn {
+    min-height: 44px;
+    padding: 0 1.1rem;
+    border: 1px solid var(--hair);
+    border-radius: 99px;
+    background: transparent;
+    color: var(--ink);
+    font: 500 0.75rem var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .copy-btn[hidden] {
+    display: none;
+  }
+  .copy-status {
+    min-width: 6rem;
+    color: var(--soft);
+  }
+  @media (hover: hover) {
+    .copy-btn:hover {
+      border-color: var(--coral);
+      color: var(--coral);
+    }
+  }
+  .form {
+    display: grid;
+    gap: 1.1rem;
+    max-width: 40rem;
+  }
+  .form-note {
+    margin: 0;
+    font-size: 1rem;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem;
+  }
+  .form label {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .form input,
+  .form textarea {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--ink) 62%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, #000 24%, var(--band));
+    color: var(--ink);
+    font: 400 1rem/1.5 var(--sans);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .form textarea {
+    resize: vertical;
+    min-height: 7.5rem;
+  }
+  .form input:focus,
+  .form textarea:focus {
+    outline: none;
+    border-color: var(--coral);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--coral) 35%, transparent);
+  }
+  .ts {
+    min-height: 0;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 48px;
+    padding: 0 1.5rem;
+    border: 0;
+    border-radius: 99px;
+    background: var(--btn);
+    color: var(--ink);
+    font: 600 1rem var(--sans);
+    cursor: pointer;
+    transition: background 0.2s var(--ease), box-shadow 0.25s var(--ease);
+  }
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  @media (hover: hover) {
+    .btn:hover {
+      background: #9e2a19;
+      box-shadow: 0 12px 30px -10px color-mix(in srgb, var(--btn) 80%, transparent);
+    }
+  }
+  .status {
+    min-height: 1.2em;
+    letter-spacing: 0.04em;
+    text-transform: none;
+    font-size: 0.8125rem;
+    color: var(--ink);
+  }
+  @media (max-width: 40rem) {
+    .pair {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

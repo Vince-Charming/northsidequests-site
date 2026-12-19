@@ -1,0 +1,27 @@
+# Response headers Cloudflare Pages adds to every page and file on the site.
+# (They don't apply to the /api/* functions, which set their own.)
+
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  # Enforced policy. It was run report-only first: the live site and contact form (spam check, analytics) logged no violations.
+  # If you add a new outside service (fonts, maps, video, analytics), add its host here or the browser will block it.
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+  Cross-Origin-Opener-Policy: same-origin
+
+# Built files have a content hash in their names, so browsers can keep them for a year.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Keep the Cloudflare preview addresses out of search results; only northsidequests.com should show up.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+# Fonts keep their names when replaced, so cache them for 30 days rather than a year.
+/fonts/*
+  Cache-Control: public, max-age=2592000
